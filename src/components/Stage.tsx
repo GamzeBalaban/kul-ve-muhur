@@ -21,12 +21,13 @@ export const Figure = ({ src, className = 'figure', silhouette = false, also = [
 export interface Cine { id: string; video?: string; images?: string[]; spots?: string }
 
 // Tam ekran: üstünde portre ve metin yok; yalnız dokunma veya "Atla" kapatır.
-export function Cinematic({ cine, onClose, onClue }: { cine: Cine; onClose: () => void; onClue: (note: string) => void }) {
+export function Cinematic({ cine, poster, onClose, onClue }: { poster?: string; cine: Cine; onClose: () => void; onClue: (note: string) => void }) {
   const [note, setNote] = useState('');
   return (
     <div className="cine" onClick={onClose}>
       {cine.video
-        ? <video className="bg" src={cine.video} autoPlay muted playsInline onError={onClose} />
+        ? <video className="bg" src={cine.video} poster={resolve([cine.video.replace(/\.mp4$/, '.webp')]) ?? poster} preload="metadata" autoPlay muted playsInline
+            onEnded={onClose} onError={() => { report(cine.video!, 'video açılamadı'); onClose(); }} />
         : <Img sources={cine.images ?? []} className="bg" onFail={onClose} />}
       {(HOTSPOTS[cine.spots ?? ''] ?? []).map((h) => (
         <button key={h.note} className="spot" aria-label="İncele" style={{ left: `${h.x}%`, top: `${h.y}%` }}
@@ -46,7 +47,7 @@ export default function Stage({ sceneId, part, speaker, bg }: { sceneId: string;
   const image = CHARACTER_IMAGES[key];
   const side = speaker === 'Lyra' ? 'figure left' : 'figure right';
   // figure_back yalnız kule sahnesindeki kişi içindir.
-  const tower = sceneId === 'final' && part === 'pre' && (!speaker || speaker === 'Bilinmeyen Kişi');
+  const tower = sceneId === 's13' && part === 'pre' && (!speaker || speaker === 'Bilinmeyen Kişi');
   return (
     <div className={`stage-art tone-${sceneId}`}>
       {lastBg.current && <img className="bg" src={lastBg.current} alt="" />}

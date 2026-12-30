@@ -1,36 +1,73 @@
+// Tek ses motoru. Müzik <audio> ile akıtılır (tamamı inmeden başlar), efektler Web Audio ile üretilir.
+import { report, resolve } from '../media';
+
 export type Channel = 'bgm' | 'sfx' | 'breath';
+type Loop = 'fire' | 'breath';
+const MUSIC = 0.22;
+const warn = (what: string, e: unknown) => console.warn(`[ses] ${what}:`, e);
 
 export class SoundEngine {
   private ctx?: AudioContext;
   private bus = {} as Record<Channel, GainNode>;
   private music?: GainNode;
-  private currentSrc?: AudioBufferSourceNode;
-  private currentKey = '';
-  private wantBgm?: readonly string[];
-  private stops: Partial<Record<'fire' | 'breath', () => void>> = {};
-  private want = { fire: false, breath: false };
+  private el?: HTMLAudioElement;
+  private want: string | null = null; // çalması istenen müzik
+  private level = MUSIC;
+  private loops: Record<Loop, boolean> = { fire: false, breath: false };
+  private stops: Partial<Record<Loop, () => void>> = {};
   on: Record<Channel, boolean> = { bgm: true, sfx: true, breath: false };
 
-  unlock(bgm: readonly string[]) {
-    this.wantBgm = bgm;
-    if (!this.ctx) {
-      this.ctx = new AudioContext();
-      for (const c of ['bgm', 'sfx', 'breath'] as Channel[]) {
-        const g = this.ctx.createGain();
-        g.gain.value = this.on[c] ? 1 : 0;
-        g.connect(this.ctx.destination);
-        this.bus[c] = g;
-      }
-      this.music = this.ctx.createGain();
-      this.music.gain.value = 0.22;
-      this.music.connect(this.bus.bgm);
-      void this.setBgm(bgm);
-      this.ambience(this.want.fire, this.want.breath);
-    }
-    void this.ctx.resume();
+  // Uygulama açılırken bir kez çağrılır. Dokunmatikte ses izni pointerdown ile değil, parmak kalkınca verilir.
+  install() {
+    for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, () => this.unlock(), { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.el?.pause(); void this.ctx?.suspend(); }
+      else if (this.ctx) this.unlock();
+    });
   }
 
-  stop() { this.ambience(false, false); void this.ctx?.suspend(); }
+  private unlock() {
+    if (!this.ctx) {
+      // iPhone sessiz anahtarı açıkken de müzik duyulsun (destekleyen Safari sürümlerinde).
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = 'playback';
+      this.ctx = new AudioContext();
+      for (const c of ['bgm', 'sfx', 'breath'] as Channel[]) {
+        this.bus[c] = this.ctx.createGain();
+        this.bus[c].gain.value = this.on[c] ? 1 : 0;
+        this.bus[c].connect(this.ctx.destination);
+      }
+      this.music = this.ctx.createGain();
+      this.music.gain.value = this.level;
+      this.music.connect(this.bus.bgm);
+      this.el = new Audio();
+      this.el.loop = true;
+      this.el.preload = 'auto';
+      this.el.addEventListener('error', () => warn(`dosya açılamadı ${this.el?.src}`, this.el?.error?.message));
+      this.ctx.createMediaElementSource(this.el).connect(this.music);
+      this.ambience(this.loops.fire, this.loops.breath);
+    }
+    if (this.ctx.state !== 'running') this.ctx.resume().catch((e) => warn('AudioContext başlatılamadı', e));
+    this.play();
+  }
+
+  private play() {
+    const el = this.el;
+    if (!el || !this.want || document.hidden) return;
+    const url = new URL(this.want, document.baseURI).href;
+    if (el.src !== url) el.src = url;
+    if (el.paused) el.play().catch((e) => warn(`çalınamadı ${url}`, e)); // sonraki dokunuşta yeniden denenir
+  }
+
+  setBgm(urls: readonly string[]) {
+    const src = resolve(urls, 'müzik'); // büyük-küçük harf birebir; yoksa konsola yazar
+    if (!src) return report(urls[0], 'müzik');
+    this.want = src;
+    this.play();
+  }
+
+  stop() { this.want = null; this.el?.pause(); this.ambience(false, false); }
+
   set(c: Channel, on: boolean) {
     this.on[c] = on;
     if (this.bus[c]) this.bus[c].gain.value = on ? 1 : 0;
@@ -38,50 +75,8 @@ export class SoundEngine {
 
   // Konuşma ve efektte müzik alçalır.
   duck(level = 0.08) {
-    if (this.music && this.ctx) {
-      this.music.gain.setTargetAtTime(level, this.ctx.currentTime, 0.1);
-    }
-  }
-
-  async setBgm(urls: readonly string[]) {
-    const key = urls.join('|');
-    this.wantBgm = urls;
-    if (!this.ctx || !this.music || this.currentKey === key) return;
-
-    const ctx = this.ctx;
-    const music = this.music;
-    const prev = this.currentSrc;
-    this.currentKey = key;
-
-    for (const url of urls) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
-        if (this.currentKey !== key) return;
-
-        const now = ctx.currentTime;
-        const next = ctx.createBufferSource();
-        const fade = ctx.createGain();
-        next.buffer = buffer;
-        next.loop = true;
-
-        fade.gain.setValueAtTime(0.001, now);
-        fade.gain.linearRampToValueAtTime(1, now + 0.8);
-        next.connect(fade).connect(music);
-        next.start(now);
-
-        if (prev) {
-          try {
-            prev.stop(now + 0.85);
-            setTimeout(() => prev.disconnect(), 900);
-          } catch { /* zaten durmuş olabilir */ }
-        }
-
-        this.currentSrc = next;
-        return;
-      } catch { /* sıradaki */ }
-    }
+    this.level = level;
+    if (this.music && this.ctx) this.music.gain.setTargetAtTime(level, this.ctx.currentTime, 0.1);
   }
 
   private tone(f: number, to: number, len: number, vol: number) {
@@ -101,9 +96,9 @@ export class SoundEngine {
   bassHit() { this.tone(90, 28, 1.6, 0.7); }
 
   ambience(fire: boolean, breath: boolean) {
-    this.want = { fire, breath };
+    this.loops = { fire, breath };
     for (const kind of ['fire', 'breath'] as const) {
-      if (!this.want[kind]) { this.stops[kind]?.(); delete this.stops[kind]; continue; }
+      if (!this.loops[kind]) { this.stops[kind]?.(); delete this.stops[kind]; continue; }
       const ctx = this.ctx;
       if (!ctx || this.stops[kind]) continue;
       const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = buf.getChannelData(0);

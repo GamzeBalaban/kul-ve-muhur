@@ -67,6 +67,8 @@ export const BG_ALIAS: Record<string, string> = {
   bg_b2_s07: 'bg_oda_gece', bg_b2_s08: 'bg_oda_gece', bg_b2_s09: 'bg_kule',
   bg_b2_s10: 'bg_depo', bg_b2_s11: 'bg_depo', bg_b2_s12: 'bg_depo', bg_b2_s13: 'bg_depo',
   bg_b2_s14: 'bg_taht_salonu',
+  bg_saray_kral_oda: 'bg_taht_salonu', bg_saray_arsiv_oda: 'bg_kul_borsasi_siginak', bg_saray_arsiv_arka: 'bg_kul_borsasi_siginak',
+  bg_saray_avlu_gece: 'bg_sehir_gece', bg_isabella_bahce: 'bg_sehir_gece', bg_saray_oda_gece: 'bg_oda_gece', bg_bilinmeyen_oda: 'bg_depo',
   bg_asterra_saray_dis: 'bg_kule', bg_saray_giris: 'bg_taht_salonu', bg_saray_taht_odasi: 'bg_taht_salonu',
   bg_saray_koridor: 'bg_taht_salonu', bg_saray_balkon: 'bg_sehir_gece', bg_saray_arsiv: 'bg_kul_borsasi_siginak',
   bg_isabella_oda: 'bg_oda_gece', bg_saray_gece_bahce: 'bg_sehir_gece', bg_saray_arsiv_gece: 'bg_kul_borsasi_siginak',
@@ -87,7 +89,7 @@ export const CG_IMAGES = {
 } as const;
 
 // Açılış görseli (ana ekran ve S01)
-export const SPLASH_INTRO = bg('splash_intro');
+export const SPLASH_INTRO = [...bg('splash_intro'), 'assets/covers/kul-ve-muhur-kapak.webp'];
 
 // Anahtar, metindeki konuşmacı adıdır (lyra_cocuk görsel anahtarıdır).
 export const CHARACTER_IMAGES: Record<string, string> = {

@@ -80,7 +80,7 @@ li small{display:block;color:#9b8b7d}
 .choices .ad-link{min-height:34px;padding:2px 12px;justify-self:center;font-size:.75rem;border:0;background:#000a;color:#f0cd7a}
 
 /* İç ses: adsız, buğulu, yarı saydam katman */
-.inner-voice{margin:0 5% 8px;padding:11px 18px;text-align:center;font-style:italic;color:#e6def2;background:rgba(58,50,80,.42);border:1px solid rgba(214,200,255,.22);border-radius:22px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 0 22px rgba(120,100,170,.35);animation:appear .45s ease-out}
+.inner-voice{margin:0 5% 8px;padding:11px 18px;text-align:center;font-style:italic;color:#e6def2;background:rgba(48,41,68,.9);border:1px solid rgba(214,200,255,.22);border-radius:22px;box-shadow:0 0 22px rgba(120,100,170,.35);animation:appear .45s ease-out}
 .inner-space{height:96px}
 @keyframes appear{from{opacity:0;transform:translateY(6px)}}
 .veil{position:absolute;inset:0;z-index:30;background:#000;opacity:0;animation:veil linear forwards}
@@ -94,7 +94,7 @@ li small{display:block;color:#9b8b7d}
 @keyframes fadein{from{opacity:0}}
 .chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .chapters button:disabled,.book .play:disabled{opacity:.45;cursor:default}
-body::before{content:'';position:fixed;inset:-40px;z-index:-1;background:url('/assets/backgrounds/splash_intro.webp') center/cover;filter:blur(28px) brightness(.35)}
+body::before{content:'';position:fixed;inset:-40px;z-index:-1;background:url('/assets/covers/kul-ve-muhur-kapak.webp') center/cover;filter:blur(28px) brightness(.35)}
 html,body{background:transparent}
 html{background:#000}
 #root{background:transparent}
@@ -129,3 +129,27 @@ html{background:#000}
 .library nav .dot{width:20px}
 .library nav .dot::after{content:'';display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:#5c4b42}
 .library nav .dot[aria-current=true]::after{background:#f0cd7a}
+
+/* Telefon: tüm ekranı kullan (siyah şerit yok) */
+@media (max-aspect-ratio:3/4){.phone{width:100vw;height:100dvh;aspect-ratio:auto}}
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+/* Geri butonu ve üst öğeler */
+.back{position:absolute;z-index:25;top:calc(8px + var(--safe-t));left:calc(8px + env(safe-area-inset-left,0px));min-height:44px;padding:6px 14px;background:#0b080cd9;font-size:.95rem}
+.seal{top:calc(8px + var(--safe-t))}
+.toast{top:calc(60px + var(--safe-t))}
+.sheet,.card{padding-top:calc(60px + var(--safe-t));padding-bottom:calc(16px + var(--safe-b));overflow-y:auto}
+.spot-note{top:calc(60px + var(--safe-t))}
+/* Okunaklı yazı */
+.beat{font-size:clamp(1.1rem,4.7cqw,1.35rem);line-height:1.45;background:#171116f2}
+.beat b{font-size:.95em}
+.choices button{font-size:clamp(1.05rem,4.4cqw,1.25rem);line-height:1.35}
+.inner-voice{font-size:clamp(1.02rem,4.3cqw,1.2rem)}
+.bond{font-size:.9em}
+.toast span{font-size:clamp(.8rem,3.4cqw,.95rem)}
+/* Siyah balon: kutu kendi katmanında çizilir */
+.dialog{isolation:isolate;transform:translateZ(0);z-index:2}
+/* Metin biraz yukarıda, karakter sahneye oranlı */
+.dialog{bottom:calc(13% + var(--safe-b));max-height:54%}
+.figure{bottom:22%;height:64%;width:92%}
+.menu{bottom:calc(10% + var(--safe-b))}
+.chapters{grid-template-columns:repeat(5,1fr)}.chapters button{padding:8px 4px}

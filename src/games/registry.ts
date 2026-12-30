@@ -18,6 +18,6 @@ function kvmProgress(raw: string) {
 // Her oyun kendi bileşeni, verisi, medyası ve kayıt anahtarıyla gelir; birbirine erişmez.
 export interface Game { id: string; title: string; genre: string; blurb: string; cover: string[]; saveKey: string; progress?: (save: string) => { label: string; ratio: number } | undefined; Component?: ComponentType<{ onExit: () => void }> }
 export const GAMES: Game[] = [
-  { id: 'kul-ve-muhur', title: 'Kül ve Mühür', genre: 'Karanlık fantezi · Gizem · Romantizm', blurb: 'Küllerin arasından uyanan bir mühür, Lyra’nın geçmişini ve kalbini sınıyor. Hikâyenin izleri seni takip ediyor.', cover: ['/assets/covers/kul-ve-muhur-kapak.jpg', ...SPLASH_INTRO], saveKey: 'kvm:v7', progress: kvmProgress, Component: App },
+  { id: 'kul-ve-muhur', title: 'Kül ve Mühür', genre: 'Karanlık fantezi · Gizem · Romantizm', blurb: 'Küllerin arasından uyanan bir mühür, Lyra’nın geçmişini ve kalbini sınıyor. Hikâyenin izleri seni takip ediyor.', cover: ['/assets/covers/kul-ve-muhur-kapak.jpg', ...SPLASH_INTRO], saveKey: 'kvm:v8', progress: kvmProgress, Component: App },
   { id: 'okul', title: 'İkinci Hikâye', genre: 'Gençlik · Arkadaşlık · Dram', blurb: 'Okul koridorlarında yeni bir hikâye.', cover: ['/assets/covers/ikinci_hikaye_kapak.jpg'], saveKey: 'lib:v1:okul:save' },
 ];

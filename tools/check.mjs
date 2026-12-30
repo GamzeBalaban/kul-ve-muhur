@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 
 const entry = `
 import fs from 'node:fs';
-import { SCENES, reducer, initialState, lockReason } from './src/state/reducer';
+import { SCENES, reducer, initialState } from './src/state/reducer';
 import * as M from './src/data/mediaManifest';
 import { CG } from './src/data/chapter1Rules';
 
@@ -13,7 +13,7 @@ for (let r = 0; r < 500; r++) {
   let s = initialState();
   for (let i = 0; i < 6000 && s.part !== 'end'; i++) {
     if (s.part !== 'choice') { s = reducer(s, { type: 'NEXT' }); continue; }
-    const open = SCENES[s.scene].choices.filter((c) => !c.ad && !lockReason(s, c));
+    const open = SCENES[s.scene].choices.filter((c) => !c.ad);
     s = reducer(s, { type: 'CHOOSE', id: open[Math.floor(Math.random() * open.length)].id });
   }
   if (s.part === 'end') ends++;
